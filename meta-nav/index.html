@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meta-Nav">
+<meta name="theme-color" content="#080808">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<title>Meta-Nav</title>
+<style>
+:root{--red:#E60012;--black:#080808;--white:#FFFFFF;--grey:#161616;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:var(--black);color:var(--white);overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;font-family:'Anton','Arial Black','Helvetica Neue',Impact,sans-serif;
+  letter-spacing:.5px;touch-action:manipulation}
+button{font-family:inherit;cursor:pointer}
+
+/* ---------- BACKGROUND ---------- */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--black)}
+.bg::before{content:"";position:absolute;inset:-20%;
+  background:
+   linear-gradient(118deg,transparent 0 58%,var(--red) 58% 70%,transparent 70% 74%,var(--red) 74% 76%,transparent 76%),
+   repeating-linear-gradient(118deg,#121212 0 16px,var(--black) 16px 32px);
+  animation:bgdrift 18s linear infinite}
+.bg::after{content:"";position:absolute;inset:0;
+  background-image:radial-gradient(rgba(230,0,18,.18) 1.3px,transparent 1.7px);background-size:8px 8px}
+@keyframes bgdrift{to{transform:translate(64px,-36px)}}
+
+/* ---------- SCREENS ---------- */
+.screen{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 18px)}
+.screen.active{display:flex}
+
+/* ---------- P5 ELEMENTS ---------- */
+.tag{position:absolute;top:calc(var(--st) + 16px);left:14px;transform:rotate(-4deg);
+  filter:drop-shadow(5px 5px 0 var(--red))}
+.tag span{display:block;background:var(--white);color:var(--black);font-size:22px;padding:6px 18px 6px 14px;
+  clip-path:polygon(0 8%,100% 0,94% 100%,3% 88%)}
+.p5btn{background:none;border:0;padding:0;filter:drop-shadow(6px 6px 0 #000);transform:rotate(-2deg);
+  transition:transform .08s;touch-action:none}
+.p5btn span{display:block;background:var(--white);color:var(--black);font-size:30px;padding:14px 34px 12px;
+  clip-path:polygon(5% 0,100% 7%,95% 100%,0 90%);white-space:nowrap}
+.p5btn.red span{background:var(--red);color:var(--white)}
+.p5btn.blk span{background:var(--black);color:var(--white);outline:3px solid var(--white)}
+.p5btn:active{transform:rotate(-5deg) scale(.95)}
+.pulse{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(-2deg) scale(1.07)}}
+
+/* ---------- FASE 1: RADAR ---------- */
+#radar{justify-content:space-evenly}
+.eye-wrap{position:relative;width:min(70vw,300px);aspect-ratio:1;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border-radius:50%;border:3px solid var(--red);opacity:0;pointer-events:none;
+  animation:ring 2.4s cubic-bezier(.2,.7,.3,1) infinite}
+.ring:nth-child(2){animation-delay:.8s}.ring:nth-child(3){animation-delay:1.6s}
+@keyframes ring{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.sweep{position:absolute;inset:8%;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(230,0,18,.55),transparent 25%);animation:spin 2.4s linear infinite;
+  -webkit-mask:radial-gradient(circle,transparent 38%,#000 39%);mask:radial-gradient(circle,transparent 38%,#000 39%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#eye{position:relative;width:78%;touch-action:none;animation:eyebeat 2.4s ease-in-out infinite;transition:filter .2s}
+#eye.holding{filter:brightness(1.4) drop-shadow(0 0 12px var(--red))}
+@keyframes eyebeat{0%,100%{transform:scale(1) rotate(-3deg)}12%{transform:scale(1.08) rotate(-3deg)}24%{transform:scale(.98) rotate(-3deg)}}
+.status{transform:rotate(-2deg);filter:drop-shadow(6px 6px 0 #000);max-width:420px;width:100%}
+.status .box{background:var(--white);color:var(--black);padding:14px 18px 12px;
+  clip-path:polygon(0 0,100% 6%,98% 100%,2% 94%)}
+.status .l1{font-size:20px;line-height:1.3}
+.status .l1 b{background:var(--black);color:var(--white);padding:0 6px;font-weight:400}
+.status .l2{margin-top:6px;font-family:'Helvetica Neue',Arial,sans-serif;font-weight:800;font-size:13px;color:var(--red);
+  text-transform:uppercase;letter-spacing:1px;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+#secretZone{position:fixed;right:0;bottom:0;width:90px;height:calc(var(--sb) + 70px);z-index:5;
+  display:flex;align-items:flex-end;justify-content:flex-end;padding:0 10px calc(var(--sb) + 8px);
+  font:10px/1 'Helvetica Neue',Arial,sans-serif;color:#3a3a3a}
+#armed{position:fixed;left:10px;bottom:calc(var(--sb) + 10px);width:5px;height:5px;border-radius:50%;
+  background:var(--red);opacity:0;z-index:5}
+#armed.on{animation:blink .8s steps(2) infinite;opacity:.6}
+
+/* ---------- PANNELLO REGIA ---------- */
+#panel{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.82);padding:calc(var(--st) + 14px) 14px calc(var(--sb) + 14px)}
+#panel.open{display:flex}
+.pbox{width:100%;max-width:420px;background:var(--grey);border:3px solid var(--red);padding:22px 18px;
+  box-shadow:8px 8px 0 var(--red);transform:rotate(-1deg);max-height:100%;overflow:auto}
+.pbox h3{font-size:26px;color:var(--red);margin-bottom:4px}
+.pbox p{font:600 12px/1.4 'Helvetica Neue',Arial,sans-serif;color:#aaa;margin-bottom:14px}
+.pbox .sec{margin:16px 0 8px;font-size:15px;color:#fff}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{background:var(--black);color:#fff;border:2px solid #444;padding:10px 0;font-size:18px;
+  clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+.chip.sel{background:var(--red);border-color:var(--red)}
+.pbtn{display:block;width:100%;margin-top:10px;background:var(--white);color:var(--black);border:0;
+  font-size:20px;padding:12px;clip-path:polygon(2% 0,100% 4%,98% 100%,0 96%)}
+.pbtn.red{background:var(--red);color:#fff}
+.pbtn.dark{background:#2a2a2a;color:#ddd;font-size:15px}
+#pStatus{font:600 12px/1.5 'Helvetica Neue',Arial,sans-serif;color:#ddd;background:#000;padding:8px 10px;margin-top:8px;white-space:pre-line}
+
+/* ---------- FASE 2: ANOMALIA ---------- */
+#anomaly{overflow:hidden;gap:26px}
+#anomaly .flick{position:absolute;inset:0;z-index:-1;animation:flick .18s steps(1) infinite}
+@keyframes flick{0%{background:var(--red)}33%{background:var(--black)}66%{background:#2a0003}}
+#anomaly.stage2 .flick{animation:none;background:
+  repeating-linear-gradient(-28deg,var(--black) 0 40px,#1a0002 40px 80px)}
+#anomaly .slashes{position:absolute;inset:-30%;z-index:-1;pointer-events:none;
+  background:linear-gradient(-28deg,transparent 46%,var(--red) 46% 54%,transparent 54%);
+  animation:slash 1.1s ease-in-out infinite alternate}
+@keyframes slash{from{transform:translateX(-20%)}to{transform:translateX(20%)}}
+#anomaly.stage1{animation:shake .12s linear infinite}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-6px,4px)}50%{transform:translate(5px,-5px)}75%{transform:translate(-4px,-3px)}100%{transform:translate(3px,5px)}}
+.glitch{position:relative;font-size:clamp(44px,15vw,84px);line-height:.95;text-align:center;color:var(--white);
+  transform:rotate(-4deg);text-shadow:5px 5px 0 #000}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;overflow:hidden}
+.glitch::before{color:var(--red);transform:translate(-5px,0);clip-path:inset(0 0 55% 0);animation:g1 .4s steps(2) infinite}
+.glitch::after{color:#00e5ff;opacity:.7;transform:translate(5px,0);clip-path:inset(60% 0 0 0);animation:g2 .3s steps(2) infinite}
+@keyframes g1{0%{clip-path:inset(0 0 70% 0)}50%{clip-path:inset(40% 0 20% 0);transform:translate(6px,-2px)}100%{clip-path:inset(10% 0 60% 0)}}
+@keyframes g2{0%{clip-path:inset(70% 0 0 0)}50%{clip-path:inset(20% 0 50% 0);transform:translate(-6px,2px)}100%{clip-path:inset(55% 0 10% 0)}}
+.anom-sub{transform:rotate(-4deg);filter:drop-shadow(5px 5px 0 #000)}
+.anom-sub span{display:block;background:var(--black);color:var(--red);font-size:clamp(24px,8vw,40px);padding:6px 20px;
+  clip-path:polygon(0 0,100% 10%,97% 100%,3% 90%);animation:blink .35s steps(2) infinite}
+.nav-block,#btnEnter{display:none}
+#anomaly.stage2 .nav-block{display:block;animation:slidein .35s cubic-bezier(.2,1.4,.5,1)}
+#anomaly.stage3 #btnEnter{display:block;animation:slidein .35s cubic-bezier(.2,1.4,.5,1)}
+@keyframes slidein{from{transform:translateX(-120vw) rotate(-10deg)}}
+.nav-block{width:min(86vw,380px);transform:rotate(-2deg)}
+.nav-text{font-size:26px;background:var(--white);color:var(--black);padding:6px 14px;
+  clip-path:polygon(0 0,100% 0,97% 100%,0 100%)}
+.bar{height:16px;background:#000;border:3px solid var(--white);margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+#anomaly.stage2 .bar i{animation:fill 2s steps(14) forwards}
+@keyframes fill{to{width:100%}}
+#btnEnter span{font-size:clamp(24px,7.5vw,34px)}
+
+/* ---------- FASE 3: DOMANDA ---------- */
+#question{justify-content:center;gap:40px}
+.dialog{position:relative;width:min(92vw,460px);transform:rotate(-2deg);filter:drop-shadow(7px 7px 0 var(--red))}
+.dialog .speaker{position:absolute;top:-24px;left:10px;z-index:2;background:var(--red);color:#fff;font-size:18px;
+  padding:4px 14px;transform:rotate(-5deg);clip-path:polygon(0 0,100% 12%,96% 100%,4% 88%)}
+.dialog .body{background:var(--black);border:4px solid var(--white);padding:30px 20px 22px;
+  clip-path:polygon(0 4%,100% 0,98% 100%,2% 96%)}
+.dialog .kicker{font-size:15px;color:var(--red);letter-spacing:1px}
+.dialog .q{font-size:clamp(28px,8.5vw,40px);line-height:1.05;margin-top:6px;min-height:2.1em}
+.dialog .q .cursor{display:inline-block;width:.4em;background:var(--red);animation:blink .6s steps(2) infinite}
+.answers{display:flex;flex-direction:column;gap:26px;align-items:center;opacity:0;transition:opacity .3s}
+.answers.show{opacity:1}
+#btnFede span{font-size:34px}
+#btnMarco span{font-size:34px}
+#btnFede.fleeing{position:fixed;z-index:40;margin:0;transition:left .12s cubic-bezier(.3,1.6,.5,1),top .12s cubic-bezier(.3,1.6,.5,1)}
+#btnFede.tp{animation:tp .25s}
+@keyframes tp{0%{opacity:0;transform:rotate(12deg) scale(.4)}60%{opacity:1;transform:rotate(-8deg) scale(1.12)}100%{transform:rotate(-2deg) scale(1)}}
+.quip{position:fixed;z-index:45;pointer-events:none;background:var(--white);color:var(--black);font-size:20px;
+  padding:6px 14px;transform:rotate(-6deg);clip-path:polygon(0 0,100% 8%,96% 100%,4% 92%);
+  filter:drop-shadow(4px 4px 0 var(--red));animation:quip 1.3s forwards;white-space:nowrap}
+@keyframes quip{0%{opacity:0;transform:rotate(-6deg) scale(.3)}12%{opacity:1;transform:rotate(-6deg) scale(1.15)}20%{transform:rotate(-6deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:rotate(-6deg) translateY(-30px)}}
+
+/* ---------- FASE 4: TESORO ---------- */
+#treasure{gap:26px}
+.rays{position:absolute;left:50%;top:44%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;z-index:-1;opacity:0;
+  background:repeating-conic-gradient(var(--red) 0 10deg,var(--black) 10deg 20deg);transition:opacity .4s}
+#treasure.revealed .rays{opacity:1;animation:spin 14s linear infinite}
+.card{position:relative;width:min(92vw,440px);transform:rotate(-2deg);filter:drop-shadow(8px 8px 0 #000)}
+.card .inner{background:var(--white);color:var(--black);padding:18px 16px 14px;
+  clip-path:polygon(0 2%,100% 0,98% 100%,1% 97%);border-top:10px solid var(--red)}
+.ransom{display:flex;flex-wrap:wrap;gap:6px 0;justify-content:center;min-height:36px}
+.ransom i{font-style:normal;display:inline-block;padding:1px 3px;font-size:20px;line-height:1.15}
+.decode{text-align:center;font:800 12px/1 'Helvetica Neue',Arial,sans-serif;color:var(--red);letter-spacing:2px;margin-top:8px;
+  animation:blink .7s steps(2) infinite}
+.shoe-stage{position:relative;margin:14px 0 6px;padding:10px 0;background:
+  repeating-linear-gradient(-28deg,#101010 0 10px,#080808 10px 20px);clip-path:polygon(0 6%,100% 0,100% 94%,0 100%)}
+.shoe{display:block;width:100%;height:auto;transition:filter 1.2s ease-out,transform 1.2s cubic-bezier(.2,1.4,.4,1);
+  filter:brightness(1) drop-shadow(0 0 0 #fff) drop-shadow(0 0 0 var(--red))}
+.shoe.silhouette{filter:brightness(0) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 7px var(--red));
+  animation:outline 1.4s ease-in-out infinite}
+@keyframes outline{50%{filter:brightness(0) drop-shadow(0 0 2.5px #fff) drop-shadow(0 0 16px var(--red))}}
+#treasure.revealed .shoe{transform:scale(.96) rotate(-3deg);
+  filter:brightness(1) drop-shadow(0 0 6px #fff) drop-shadow(0 0 18px var(--red))}
+.card-foot{display:flex;justify-content:space-between;font:800 11px/1 'Helvetica Neue',Arial,sans-serif;letter-spacing:1px}
+#acquired{display:none;text-align:center;font-size:clamp(42px,13vw,72px);line-height:.92;color:var(--white);
+  text-shadow:5px 5px 0 var(--red),10px 10px 0 #000;transform:rotate(-5deg)}
+#treasure.revealed #acquired{display:block;animation:stamp .5s cubic-bezier(.2,1.6,.5,1)}
+@keyframes stamp{from{transform:rotate(-5deg) scale(3);opacity:0}}
+#finalMsg{display:none;max-width:400px;text-align:center;background:var(--black);color:#fff;font-size:18px;padding:8px 16px;
+  transform:rotate(-2deg);border:3px solid var(--white)}
+#treasure.revealed #finalMsg{display:block;animation:slidein .5s .6s both cubic-bezier(.2,1.4,.5,1)}
+#treasure.revealed #btnUnlock{display:none}
+#flash{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0}
+#flash.go{animation:aoa 1s forwards}
+#flash::before{content:"";position:absolute;inset:-40%;background:linear-gradient(-28deg,transparent 40%,var(--black) 40% 60%,transparent 60%);opacity:0}
+#flash.go::before{animation:aoaslash .7s .25s forwards}
+@keyframes aoa{0%{opacity:1;background:#fff}25%{background:#fff}35%{background:var(--red)}70%{opacity:1;background:var(--red)}100%{opacity:0;background:var(--red)}}
+@keyframes aoaslash{0%{opacity:1;transform:translateX(-80%)}100%{opacity:1;transform:translateX(80%)}}
+.shard{position:fixed;left:50%;top:44%;width:26px;height:26px;z-index:55;pointer-events:none;
+  clip-path:polygon(50% 0,100% 100%,0 70%);animation:shard 1.3s cubic-bezier(.1,.8,.3,1) forwards}
+@keyframes shard{from{transform:translate(-50%,-50%) rotate(0) scale(.4);opacity:1}
+  to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1.4);opacity:0}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<!-- ===== FASE 1: RADAR ===== -->
+<section id="radar" class="screen active">
+  <div class="tag"><span>META-NAV</span></div>
+  <div style="height:30px"></div>
+  <div class="eye-wrap">
+    <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+    <div class="sweep"></div>
+    <svg id="eye" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="92" fill="#080808" stroke="#E60012" stroke-width="8"/>
+      <path d="M14 104 L40 82 L60 96 L84 62 L112 74 L140 56 L158 84 L188 92 L164 116 L172 132 L136 140 L112 150 L80 140 L56 146 L44 124 Z" fill="#E60012"/>
+      <path d="M30 104 Q100 44 172 100 Q100 156 30 104 Z" fill="#FFFFFF"/>
+      <circle cx="102" cy="101" r="30" fill="#E60012"/>
+      <circle cx="102" cy="101" r="30" fill="none" stroke="#080808" stroke-width="5"/>
+      <path d="M102 79 L108 96 L124 101 L108 106 L102 123 L96 106 L80 101 L96 96 Z" fill="#080808"/>
+      <circle cx="92" cy="90" r="5" fill="#FFFFFF"/>
+      <path d="M30 104 Q100 44 172 100" fill="none" stroke="#080808" stroke-width="7" stroke-linecap="round"/>
+      <path d="M30 104 Q100 156 172 100" fill="none" stroke="#080808" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="status"><div class="box">
+    <div class="l1"><b>STATO:</b> NESSUNA DISTORSIONE RILEVATA.</div>
+    <div class="l2">Scansione segnali cognitivi in corso...</div>
+  </div></div>
+  <div id="secretZone">v5.0.4</div>
+  <div id="armed"></div>
+</section>
+
+<!-- ===== PANNELLO REGIA (MARCO) ===== -->
+<div id="panel">
+  <div class="pbox">
+    <h3>PANNELLO REGIA</h3>
+    <p>Solo per Marco. Lei non deve vedere questa schermata.</p>
+    <button class="pbtn" id="btnNotif">ABILITA NOTIFICHE IOS</button>
+    <div class="sec">COUNTDOWN</div>
+    <div class="chips">
+      <button class="chip" data-s="10">10s</button>
+      <button class="chip sel" data-s="30">30s</button>
+      <button class="chip" data-s="60">1m</button>
+      <button class="chip" data-s="180">3m</button>
+    </div>
+    <button class="pbtn red" id="btnStart">AVVIA TIMER SEGRETO</button>
+    <button class="pbtn dark" id="btnCancel">ANNULLA TIMER</button>
+    <button class="pbtn dark" id="btnTest">TEST: ANOMALIA ORA</button>
+    <button class="pbtn dark" id="btnReset">RESET COMPLETO</button>
+    <button class="pbtn dark" id="btnClose">CHIUDI</button>
+    <div id="pStatus"></div>
+  </div>
+</div>
+
+<!-- ===== FASE 2: ANOMALIA ===== -->
+<section id="anomaly" class="screen">
+  <div class="flick"></div><div class="slashes"></div>
+  <div class="glitch" data-text="CANDIDATE FOUND">CANDIDATE FOUND</div>
+  <div class="anom-sub"><span>ANOMALIA RILEVATA</span></div>
+  <div class="nav-block">
+    <div class="nav-text">BEGINNING NAVIGATION...</div>
+    <div class="bar"><i></i></div>
+  </div>
+  <button id="btnEnter" class="p5btn red pulse"><span>ENTRA NEL METAVERSO</span></button>
+</section>
+
+<!-- ===== FASE 3: DOMANDA ===== -->
+<section id="question" class="screen">
+  <div class="tag"><span>INTERROGATORIO</span></div>
+  <div class="dialog">
+    <div class="speaker">META-NAV</div>
+    <div class="body">
+      <div class="kicker">VERIFICA IDENTITÀ COGNITIVA:</div>
+      <div class="q" id="qText"></div>
+    </div>
+  </div>
+  <div class="answers" id="answers">
+    <button id="btnFede" class="p5btn"><span>FEDERICA</span></button>
+    <button id="btnMarco" class="p5btn red"><span>MARCO</span></button>
+  </div>
+</section>
+
+<!-- ===== FASE 4: TESORO ===== -->
+<section id="treasure" class="screen">
+  <div class="rays"></div>
+  <div class="card"><div class="inner">
+    <div class="ransom" id="tTitle"></div>
+    <div class="decode" id="tSub">DECODIFICA IN CORSO...</div>
+    <div class="shoe-stage">
+<svg id="shoe" class="shoe silhouette" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250" aria-label="Tesoro">
+  <!-- outsole -->
+  <path d="M22 196 Q22 222 52 224 L352 224 Q398 222 400 194 L400 186 L22 186 Z" fill="#161616"/>
+  <path d="M40 214 L380 214" stroke="#333" stroke-width="3" stroke-dasharray="10 6"/>
+  <!-- midsole -->
+  <path d="M18 150 Q14 192 48 196 L356 196 Q402 194 402 164 Q402 150 384 148 L30 148 Z" fill="#ffffff"/>
+  <path d="M36 182 Q120 172 200 180 T372 174" stroke="#E60012" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M60 162 L96 162 M110 162 L130 162" stroke="#cfcfcf" stroke-width="3" stroke-linecap="round"/>
+  <!-- upper -->
+  <path d="M22 154 L28 88 Q30 62 58 58 L96 58 Q112 60 120 78 Q132 98 162 96 L204 92 Q240 92 268 112 Q306 128 350 134 Q394 140 396 160 L22 160 Z" fill="#E60012"/>
+  <!-- toe cap -->
+  <path d="M312 128 Q350 134 372 139 Q396 146 396 160 L300 160 Q296 140 312 128 Z" fill="#080808"/>
+  <path d="M318 150 L384 150" stroke="#E60012" stroke-width="2" stroke-dasharray="4 4"/>
+  <!-- heel counter -->
+  <path d="M22 154 L28 92 Q30 76 46 74 L76 76 Q64 118 80 160 L22 160 Z" fill="#080808"/>
+  <path d="M30 96 Q34 84 46 84" stroke="#fff" stroke-width="3" fill="none"/>
+  <!-- heel tab -->
+  <path d="M26 70 L36 52 L52 54 L44 76 Z" fill="#fff"/>
+  <!-- tongue -->
+  <path d="M116 78 Q106 46 130 36 Q158 30 168 52 L180 94 L130 98 Z" fill="#161616"/>
+  <path d="M140 36 L146 20 L160 22 L156 40 Z" fill="#E60012"/>
+  <!-- eyestay -->
+  <path d="M120 80 Q134 104 166 102 L206 98 Q242 98 270 118 L262 128 Q236 110 206 110 L166 114 Q126 116 110 86 Z" fill="#080808"/>
+  <!-- laces -->
+  <g stroke="#ffffff" stroke-width="6" stroke-linecap="round">
+    <path d="M134 92 L150 74"/><path d="M160 96 L176 78"/><path d="M188 94 L200 78"/><path d="M216 98 L226 84"/><path d="M242 106 L250 92"/>
+  </g>
+  <g fill="#fff"><circle cx="132" cy="104" r="3"/><circle cx="158" cy="106" r="3"/><circle cx="186" cy="104" r="3"/><circle cx="214" cy="104" r="3"/><circle cx="240" cy="110" r="3"/></g>
+  <!-- lightning slash (logo originale) -->
+  <path d="M96 150 L150 112 L146 126 L214 104 L172 138 L178 128 L104 156 Z" fill="#ffffff" stroke="#080808" stroke-width="4" stroke-linejoin="round"/>
+  <!-- stitching -->
+  <path d="M84 150 Q78 112 92 76" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+  <path d="M290 130 Q296 144 296 158" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+  <!-- star badge on heel -->
+  <path d="M50 118 l5 10 11 1 -8 7 3 11 -11 -6 -10 6 3 -11 -8 -7 11 -1 z" fill="#E60012"/>
+</svg>
+
+    </div>
+    <div class="card-foot"><span>VALORE: INESTIMABILE</span><span>— I LADRI FANTASMA</span></div>
+  </div></div>
+  <button id="btnUnlock" class="p5btn red pulse"><span>SBLOCCA IL TESORO</span></button>
+  <div id="acquired">NEW TREASURE<br>ACQUIRED!</div>
+  <div id="finalMsg">Il Tesoro si è materializzato nel mondo reale. Alza gli occhi. ❤</div>
+</section>
+
+<div id="flash"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const NOTIF_TITLE = '⚠️ META-NAV: ANOMALIA RILEVATA';
+const NOTIF_BODY  = 'Un nuovo Tesoro sta per materializzarsi. Tocca subito per avviare la navigazione!';
+
+/* ================= SERVICE WORKER ================= */
+let swReg = null;
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data && e.data.type === 'ANOMALY') startAnomaly();
+  });
+}
+
+/* ================= AUDIO (Web Audio API) ================= */
+let ctx = null, master = null, pendingAlarm = false;
+function initAudio() {
+  try {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.7; master.connect(ctx.destination);
+      // buffer muto per "sbloccare" iOS
+      const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource();
+      s.buffer = b; s.connect(ctx.destination); s.start(0);
+    }
+    if (ctx.state !== 'running') ctx.resume();
+    if (pendingAlarm && ctx) { pendingAlarm = false; setTimeout(SFX.alarm, 30); }
+  } catch (e) {}
+}
+['touchstart', 'pointerdown', 'click'].forEach(ev =>
+  document.addEventListener(ev, initAudio, { capture: true, passive: true }));
+const audioOK = () => ctx && ctx.state === 'running';
+
+function tone(freq, dur, o = {}) {
+  if (!ctx) return;
+  const { type = 'sine', vol = .3, when = 0, slide = null, attack = .005 } = o;
+  const t = ctx.currentTime + when, osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq, t);
+  if (slide) osc.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g); g.connect(master); osc.start(t); osc.stop(t + dur + .05);
+}
+function noise(dur, o = {}) {
+  if (!ctx) return;
+  const { vol = .3, when = 0, freq = 1000, q = 1, ftype = 'bandpass' } = o;
+  const t = ctx.currentTime + when, len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = buf; f.type = ftype; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(master); src.start(t); src.stop(t + dur);
+}
+const SFX = {
+  radar() { tone(1318, .09, { vol: .10 }); tone(1975, .35, { vol: .04, when: .07 }); },
+  click() { tone(1046, .05, { type: 'square', vol: .08 }); tone(1568, .06, { type: 'square', vol: .06, when: .04 }); },
+  alarm() {
+    noise(.25, { vol: .5, freq: 3500, q: .4 });
+    for (let i = 0; i < 8; i++) tone(i % 2 ? 622 : 932, .17, { type: 'sawtooth', vol: .16, when: .1 + i * .19 });
+    for (let i = 0; i < 14; i++) tone(150 + Math.random() * 2400, .035, { type: 'square', vol: .09, when: 1.7 + i * .045 });
+    noise(.45, { vol: .35, when: 1.7, freq: 900, q: .8 });
+    tone(80, 1.2, { type: 'sawtooth', vol: .2, slide: 40 });
+  },
+  error() {
+    tone(587, .12, { type: 'square', vol: .13 });
+    tone(440, .12, { type: 'square', vol: .13, when: .12 });
+    tone(330, .32, { type: 'square', vol: .13, when: .24, slide: 200 });
+    noise(.08, { vol: .2, freq: 4000, q: 2 });
+  },
+  whoosh() { noise(.6, { vol: .35, freq: 700, q: .6 }); tone(300, .5, { type: 'triangle', vol: .08, slide: 1200 }); },
+  type() { tone(1800 + Math.random() * 400, .025, { type: 'square', vol: .04 }); },
+  unlock() {
+    noise(.7, { vol: .55, freq: 2500, q: .3 });
+    tone(110, 1, { type: 'sawtooth', vol: .25, slide: 45 });
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => tone(n, .3, { type: 'square', vol: .1, when: .3 + i * .08 }));
+    [261.63, 523.25, 659.25, 783.99, 1046.5].forEach(n => tone(n, 2.2, { type: 'triangle', vol: .11, when: .78, attack: .02 }));
+    [523.25, 783.99].forEach(n => tone(n * 2, 2, { type: 'sawtooth', vol: .025, when: .78 }));
+    tone(2093, 1.6, { vol: .05, when: .8 });
+  }
+};
+
+/* ================= SCREENS ================= */
+let current = 'radar';
+function show(id) {
+  current = id;
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+
+/* radar bip */
+setInterval(() => { if (current === 'radar' && audioOK() && !$('#panel').classList.contains('open')) SFX.radar(); }, 2400);
+
+/* ================= WAKE LOCK (schermo sempre acceso) ================= */
+let wl = null;
+async function requestWake() {
+  try {
+    if ('wakeLock' in navigator && !wl) {
+      wl = await navigator.wakeLock.request('screen');
+      wl.addEventListener('release', () => { wl = null; });
+    }
+  } catch (e) {}
+}
+
+/* ================= PANNELLO SEGRETO ================= */
+const panel = $('#panel');
+function openPanel() { panel.classList.add('open'); updStatus(); SFX.click(); }
+function closePanel() { panel.classList.remove('open'); }
+
+// long press 2s sull'occhio
+const eye = $('#eye');
+let holdT = null;
+const startHold = e => {
+  e.preventDefault(); eye.classList.add('holding');
+  clearTimeout(holdT); holdT = setTimeout(() => { eye.classList.remove('holding'); openPanel(); }, 2000);
+};
+const endHold = () => { clearTimeout(holdT); eye.classList.remove('holding'); };
+eye.addEventListener('touchstart', startHold, { passive: false });
+eye.addEventListener('touchend', endHold); eye.addEventListener('touchcancel', endHold);
+eye.addEventListener('mousedown', startHold); eye.addEventListener('mouseup', endHold); eye.addEventListener('mouseleave', endHold);
+eye.addEventListener('contextmenu', e => e.preventDefault());
+
+// triplo tap in basso a destra
+let taps = 0, tapT = null;
+$('#secretZone').addEventListener('click', () => {
+  taps++; clearTimeout(tapT);
+  if (taps >= 3) { taps = 0; openPanel(); return; }
+  tapT = setTimeout(() => taps = 0, 650);
+});
+
+let selSec = 30;
+$$('.chip').forEach(c => c.addEventListener('click', () => {
+  $$('.chip').forEach(x => x.classList.remove('sel')); c.classList.add('sel');
+  selSec = +c.dataset.s; SFX.click();
+}));
+
+const isStandalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function updStatus() {
+  const perm = ('Notification' in window) ? Notification.permission : 'non disponibili';
+  const t = +localStorage.getItem('mn_target') || 0;
+  const left = t ? Math.max(0, Math.ceil((t - Date.now()) / 1000)) + 's' : 'nessuno';
+  $('#pStatus').textContent =
+    'Modalità app (Home): ' + (isStandalone() ? 'SÌ ✅' : 'NO ⚠️ apri dall\'icona sulla Home') +
+    '\nNotifiche: ' + perm +
+    '\nAudio: ' + (audioOK() ? 'attivo ✅' : 'tocca lo schermo per attivarlo') +
+    '\nTimer: ' + left;
+}
+$('#btnNotif').addEventListener('click', async () => {
+  if (!('Notification' in window)) {
+    alertP('Notifiche non disponibili qui. Su iPhone servono iOS 16.4+ e l\'app aperta dall\'icona sulla schermata Home.');
+    return;
+  }
+  try { await Notification.requestPermission(); } catch (e) {}
+  updStatus();
+});
+function alertP(msg) { $('#pStatus').textContent = msg; }
+$('#btnStart').addEventListener('click', () => {
+  localStorage.setItem('mn_target', String(Date.now() + selSec * 1000));
+  anomalyStarted = false;
+  closePanel(); requestWake(); tick();
+});
+$('#btnCancel').addEventListener('click', () => { localStorage.removeItem('mn_target'); updStatus(); tick(); });
+$('#btnTest').addEventListener('click', () => { closePanel(); localStorage.removeItem('mn_target'); fire(true); });
+$('#btnReset').addEventListener('click', () => { localStorage.removeItem('mn_target'); location.replace(location.pathname); });
+$('#btnClose').addEventListener('click', closePanel);
+setInterval(() => { if (panel.classList.contains('open')) updStatus(); }, 1000);
+
+/* ================= TIMER (basato su Date.now) ================= */
+function tick() {
+  const t = +localStorage.getItem('mn_target') || 0;
+  $('#armed').classList.toggle('on', !!t);
+  if (t && Date.now() >= t) { localStorage.removeItem('mn_target'); $('#armed').classList.remove('on'); fire(true); }
+}
+setInterval(tick, 250);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (localStorage.getItem('mn_target')) requestWake(); } });
+window.addEventListener('pageshow', tick);
+
+/* ================= FASE 2: NOTIFICA + ANOMALIA ================= */
+async function notify() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const opts = { body: NOTIF_BODY, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'meta-nav',
+                 renotify: true, requireInteraction: true, data: { url: './?anomalia=1' } };
+  try {
+    const reg = swReg || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());
+    if (reg && reg.showNotification) { await reg.showNotification(NOTIF_TITLE, opts); return; }
+  } catch (e) {}
+  try { new Notification(NOTIF_TITLE, opts); } catch (e) {}
+}
+function fire(withNotif) { if (withNotif) notify(); startAnomaly(); }
+
+let anomalyStarted = false;
+function startAnomaly() {
+  if (anomalyStarted) return; anomalyStarted = true;
+  closePanel(); show('anomaly');
+  const a = $('#anomaly'); a.className = 'screen active stage1';
+  if (audioOK()) SFX.alarm(); else pendingAlarm = true;
+  setTimeout(() => { a.className = 'screen active stage2'; if (audioOK()) SFX.whoosh(); }, 2600);
+  setTimeout(() => { a.classList.add('stage3'); if (audioOK()) SFX.click(); }, 4900);
+}
+$('#btnEnter').addEventListener('click', () => { initAudio(); SFX.whoosh(); startQuestion(); });
+
+/* ================= FASE 3: DOMANDA + TASTO CHE SCAPPA ================= */
+function startQuestion() {
+  show('question');
+  const q = $('#qText'), txt = 'Chi vuole più bene all\'altro?';
+  q.innerHTML = '<span></span><i class="cursor">&nbsp;</i>';
+  const sp = q.firstChild; let i = 0;
+  const it = setInterval(() => {
+    sp.textContent = txt.slice(0, ++i); if (audioOK() && txt[i - 1] !== ' ') SFX.type();
+    if (i >= txt.length) { clearInterval(it); setTimeout(() => $('#answers').classList.add('show'), 250); }
+  }, 55);
+}
+
+const fb = $('#btnFede'), mb = $('#btnMarco');
+let SAFE_TOP = 20, SAFE_BOT = 20;
+(() => { const p = document.createElement('div');
+  p.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+  document.body.appendChild(p); const cs = getComputedStyle(p);
+  SAFE_TOP = Math.max(20, parseFloat(cs.paddingTop) || 0); SAFE_BOT = Math.max(10, parseFloat(cs.paddingBottom) || 0); p.remove(); })();
+const QUIPS = ['Errore di sistema!', 'Troppo lenta!', 'Riprova...', 'Non ci siamo!', 'Accesso negato!',
+  'Risposta non valida!', 'Ci hai quasi creduto?', 'Il Meta-Nav dissente.', 'Nope.', 'Bel tentativo!',
+  'Distorsione cognitiva!', 'Prova con l\'altro...'];
+let qi = Math.floor(Math.random() * QUIPS.length), lastFlee = 0;
+
+function overlaps(a, b, pad = 12) {
+  return !(a.right + pad < b.left || a.left - pad > b.right || a.bottom + pad < b.top || a.top - pad > b.bottom);
+}
+function flee(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  if (current !== 'question') return;
+  const now = Date.now(); if (now - lastFlee < 180) return; lastFlee = now;
+  initAudio(); SFX.error();
+  const r0 = fb.getBoundingClientRect();
+  if (!fb.classList.contains('fleeing')) {
+    document.body.appendChild(fb);
+    fb.classList.add('fleeing');
+    fb.style.left = r0.left + 'px'; fb.style.top = r0.top + 'px';
+    void fb.offsetWidth;
+  }
+  const w = r0.width, h = r0.height, vw = window.innerWidth, vh = window.innerHeight;
+  const minX = 12, maxX = Math.max(minX, vw - w - 18), minY = SAFE_TOP + 16, maxY = Math.max(minY, vh - h - SAFE_BOT - 24);
+  const mr = mb.getBoundingClientRect();
+  let x, y, tries = 0;
+  do {
+    x = minX + Math.random() * (maxX - minX); y = minY + Math.random() * (maxY - minY); tries++;
+    const cand = { left: x, top: y, right: x + w, bottom: y + h };
+    const far = Math.hypot(x - r0.left, y - r0.top) > Math.min(vw, vh) * .3;
+    if (!overlaps(cand, mr) && far) break;
+  } while (tries < 40);
+  fb.style.left = x + 'px'; fb.style.top = y + 'px';
+  fb.classList.remove('tp'); void fb.offsetWidth; fb.classList.add('tp');
+  showQuip(QUIPS[qi++ % QUIPS.length], x, y, w, h);
+}
+function showQuip(text, x, y, w, h) {
+  const q = document.createElement('div'); q.className = 'quip'; q.textContent = text;
+  document.body.appendChild(q);
+  const qw = q.offsetWidth, vw = window.innerWidth;
+  let qx = Math.min(Math.max(10, x + w / 2 - qw / 2), vw - qw - 10);
+  let qy = y - 46; if (qy < 50) qy = y + h + 14;
+  q.style.left = qx + 'px'; q.style.top = qy + 'px';
+  setTimeout(() => q.remove(), 1350);
+}
+fb.addEventListener('touchstart', flee, { passive: false });
+fb.addEventListener('pointerdown', flee);
+fb.addEventListener('mousedown', flee);
+fb.addEventListener('click', flee);
+
+mb.addEventListener('click', () => {
+  initAudio(); SFX.click(); SFX.whoosh();
+  fb.style.display = 'none'; $$('.quip').forEach(q => q.remove());
+  startTreasure();
+});
+
+/* ================= FASE 4: TESORO ================= */
+function ransom(el, text) {
+  el.innerHTML = '';
+  const styles = [['#080808', '#fff'], ['#fff', '#080808'], ['#E60012', '#fff'], ['#fff', '#E60012']];
+  text.split(' ').forEach(word => {
+    const w = document.createElement('span'); w.style.cssText = 'display:inline-flex;white-space:nowrap;gap:1px;margin:0 5px';
+    [...word].forEach(ch => {
+      const i = document.createElement('i');
+      const [bg, fg] = styles[Math.floor(Math.random() * styles.length)];
+      i.textContent = ch; i.style.background = bg; i.style.color = fg;
+      if (bg === '#fff') i.style.outline = '2px solid #080808';
+      i.style.transform = `rotate(${(Math.random() * 14 - 7).toFixed(1)}deg)`;
+      i.style.fontSize = (17 + Math.random() * 6).toFixed(0) + 'px';
+      w.appendChild(i);
+    });
+    el.appendChild(w);
+  });
+}
+function startTreasure() {
+  show('treasure');
+  ransom($('#tTitle'), 'TESORO AGGANCIATO');
+  $('#tSub').textContent = 'DECODIFICA IN CORSO...';
+}
+$('#btnUnlock').addEventListener('click', () => {
+  initAudio(); SFX.unlock();
+  const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  setTimeout(() => {
+    $('#shoe').classList.remove('silhouette');
+    $('#treasure').classList.add('revealed');
+    ransom($('#tTitle'), 'TESORO DECODIFICATO');
+    $('#tSub').textContent = 'TAKE YOUR HEART ★';
+    $('#tSub').style.animation = 'none';
+    burst();
+  }, 380);
+});
+function burst() {
+  const cols = ['#E60012', '#FFFFFF', '#080808'];
+  for (let i = 0; i < 34; i++) {
+    const s = document.createElement('div'); s.className = 'shard';
+    const ang = Math.random() * Math.PI * 2, dist = 160 + Math.random() * 320;
+    s.style.setProperty('--x', Math.cos(ang) * dist + 'px');
+    s.style.setProperty('--y', Math.sin(ang) * dist + 'px');
+    s.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    s.style.background = cols[i % 3];
+    const sz = 14 + Math.random() * 26; s.style.width = sz + 'px'; s.style.height = sz + 'px';
+    s.style.animationDelay = (Math.random() * .15) + 's';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1700);
+  }
+}
+
+/* ================= AVVIO ================= */
+if (new URLSearchParams(location.search).get('anomalia') === '1') {
+  history.replaceState(null, '', location.pathname);
+  localStorage.removeItem('mn_target');
+  startAnomaly();
+} else tick();
+// blocca zoom/scroll accidentali
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+})();
+</script>
+</body>
+</html>
