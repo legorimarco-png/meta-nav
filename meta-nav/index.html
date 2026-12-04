@@ -436,6 +436,42 @@ function show(id) {
 
 /* nessun suono prima dell'anomalia */
 
+/* ===== KEEP-ALIVE: audio impercettibile che tiene viva l'app a schermo bloccato ===== */
+let kaOsc = null, kaGain = null, kaEl = null;
+function silentWavURL() {
+  const sr = 8000, n = sr * 2, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, (Math.random() * 2 - 1) * 2, true); // ~ -84 dB
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+function startKeepAlive() {
+  initAudio();
+  try {
+    if (ctx && !kaOsc) {
+      kaOsc = ctx.createOscillator(); kaGain = ctx.createGain();
+      kaOsc.frequency.value = 30; kaGain.gain.value = 0.0004;
+      kaOsc.connect(kaGain); kaGain.connect(ctx.destination); kaOsc.start();
+    }
+  } catch (e) {}
+  try {
+    if (!kaEl) { kaEl = new Audio(silentWavURL()); kaEl.loop = true; kaEl.volume = 0.05; kaEl.setAttribute('playsinline', ''); }
+    const p = kaEl.play(); if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+  try {
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Meta-Nav', artist: 'Scansione in corso' });
+    }
+  } catch (e) {}
+}
+function stopKeepAlive() {
+  try { if (kaOsc) { kaOsc.stop(); kaOsc.disconnect(); } } catch (e) {} kaOsc = null;
+  try { if (kaEl) kaEl.pause(); } catch (e) {}
+}
+
 /* ================= WAKE LOCK (schermo sempre acceso) ================= */
 let wl = null;
 async function requestWake() {
@@ -502,9 +538,10 @@ function alertP(msg) { $('#pStatus').textContent = msg; }
 $('#btnStart').addEventListener('click', () => {
   localStorage.setItem('mn_target', String(Date.now() + selSec * 1000));
   anomalyStarted = false;
+  startKeepAlive();
   closePanel(); requestWake(); tick();
 });
-$('#btnCancel').addEventListener('click', () => { localStorage.removeItem('mn_target'); updStatus(); tick(); });
+$('#btnCancel').addEventListener('click', () => { stopKeepAlive(); localStorage.removeItem('mn_target'); updStatus(); tick(); });
 $('#btnTest').addEventListener('click', () => { closePanel(); localStorage.removeItem('mn_target'); fire(true); });
 $('#btnReset').addEventListener('click', () => { localStorage.removeItem('mn_target'); location.replace(location.pathname); });
 $('#btnClose').addEventListener('click', closePanel);
@@ -536,7 +573,7 @@ function fire(withNotif) { if (withNotif) notify(); startAnomaly(); }
 let anomalyStarted = false;
 function startAnomaly() {
   if (anomalyStarted) return; anomalyStarted = true;
-  closePanel(); show('anomaly');
+  closePanel(); show('anomaly'); setTimeout(stopKeepAlive, 4000);
   const a = $('#anomaly'); a.className = 'screen active stage1';
   if (audioOK()) SFX.alarm(); else pendingAlarm = true;
   setTimeout(() => { a.className = 'screen active stage2'; if (audioOK()) SFX.whoosh(); }, 2600);
